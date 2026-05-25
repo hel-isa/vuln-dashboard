@@ -1,0 +1,25 @@
+finding_id,snapshot_month,snapshot_month_start,source_tool,source_category,severity,status,opened_date,closed_date,is_overdue,sla_breached,age_days,time_to_resolve_days,requires_decision,asset_group
+APPSEC-001,Nov 2025,2025-11-01,Container·Prisma,Container,Critical,Open,2025-10-05,,true,true,57,,true,Payments API
+APPSEC-002,Nov 2025,2025-11-01,SCA·Lifecycle,SCA,High,Closed,2025-10-18,2025-11-06,false,false,19,19,false,Identity Platform
+APPSEC-003,Nov 2025,2025-11-01,SAST·Coverity,SAST,Medium,Open,2025-10-25,,false,false,7,,false,Mobile Backend
+APPSEC-004,Nov 2025,2025-11-01,Pen Test,Pen Test,Low,Closed,2025-10-30,2025-11-15,false,false,16,16,false,Customer Portal
+APPSEC-005,Dec 2025,2025-12-01,Secrets·Coverity,Secrets,Critical,Open,2025-10-21,,true,true,71,,true,Shared Services
+APPSEC-006,Dec 2025,2025-12-01,Container·Prisma,Container,High,Closed,2025-11-10,2025-12-03,false,false,23,23,false,Payments API
+APPSEC-007,Dec 2025,2025-12-01,SCA·Lifecycle,SCA,Medium,Open,2025-11-20,,false,false,11,,false,Build Platform
+APPSEC-008,Dec 2025,2025-12-01,SAST·Coverity,SAST,Low,Closed,2025-11-22,2025-12-20,false,true,28,28,false,Internal Tools
+APPSEC-009,Jan 2026,2026-01-01,Pen Test,Pen Test,Critical,Open,2025-11-28,,true,true,35,,true,Customer Portal
+APPSEC-010,Jan 2026,2026-01-01,Secrets·Coverity,Secrets,High,Open,2025-12-14,,true,true,18,,false,Shared Services
+APPSEC-011,Jan 2026,2026-01-01,Container·Prisma,Container,Medium,Closed,2025-12-02,2026-01-11,false,false,40,40,false,Payments API
+APPSEC-012,Jan 2026,2026-01-01,SCA·Lifecycle,SCA,Low,Closed,2025-12-19,2026-01-08,false,false,20,20,false,Identity Platform
+APPSEC-013,Feb 2026,2026-02-01,SAST·Coverity,SAST,Critical,Closed,2026-01-05,2026-02-01,false,false,27,27,false,Mobile Backend
+APPSEC-014,Feb 2026,2026-02-01,Pen Test,Pen Test,High,Open,2026-01-17,,false,false,15,,false,Customer Portal
+APPSEC-015,Feb 2026,2026-02-01,Secrets·Coverity,Secrets,Medium,Closed,2026-01-21,2026-02-10,false,false,20,20,false,Shared Services
+APPSEC-016,Feb 2026,2026-02-01,Container·Prisma,Container,Low,Open,2026-01-25,,false,false,7,,false,Payments API
+APPSEC-017,Mar 2026,2026-03-01,SCA·Lifecycle,SCA,Critical,Open,2026-01-09,,true,true,51,,true,Build Platform
+APPSEC-018,Mar 2026,2026-03-01,SAST·Coverity,SAST,High,Closed,2026-02-02,2026-03-04,false,false,30,30,false,Mobile Backend
+APPSEC-019,Mar 2026,2026-03-01,Pen Test,Pen Test,Medium,Open,2026-02-10,,true,true,20,,false,Customer Portal
+APPSEC-020,Mar 2026,2026-03-01,Secrets·Coverity,Secrets,Low,Closed,2026-02-15,2026-03-09,false,false,22,22,false,Shared Services
+APPSEC-021,Apr 2026,2026-04-01,Container·Prisma,Container,Critical,Closed,2026-03-01,2026-04-10,false,false,40,40,false,Payments API
+APPSEC-022,Apr 2026,2026-04-01,SCA·Lifecycle,SCA,High,Open,2026-03-08,,false,false,24,,false,Identity Platform
+APPSEC-023,Apr 2026,2026-04-01,SAST·Coverity,SAST,Medium,Closed,2026-03-14,2026-04-01,false,false,18,18,false,Internal Tools
+APPSEC-024,Apr 2026,2026-04-01,Secrets·Coverity,Secrets,Low,Open,2026-03-20,,false,false,12,,false,Shared Services

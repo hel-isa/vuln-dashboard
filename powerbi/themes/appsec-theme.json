@@ -1,0 +1,94 @@
+{
+  "name": "AppSec Executive Warm Neutral",
+  "background": "#F7F4EE",
+  "foreground": "#2F2B3A",
+  "tableAccent": "#A94442",
+  "dataColors": [
+    "#A94442",
+    "#C15A3D",
+    "#D08A44",
+    "#7A9E7E",
+    "#4F6F8F",
+    "#7E6B8F",
+    "#C96D5A",
+    "#B7A48A"
+  ],
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#F7F4EE"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontColor": {
+              "solid": {
+                "color": "#2F2B3A"
+              }
+            },
+            "fontSize": 13,
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ],
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#2F2B3A"
+              }
+            }
+          }
+        ],
+        "header": [
+          {
+            "show": false
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "categoryLabels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#6B6578"
+              }
+            }
+          }
+        ],
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#2F2B3A"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "gauge": {
+      "*": {
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#2F2B3A"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

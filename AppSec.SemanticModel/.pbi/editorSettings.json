@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/editorSettings/1.0.0/schema.json",
+  "showHiddenFields": false,
+  "autodetectRelationships": false,
+  "parallelQueryLoading": true,
+  "typeDetectionEnabled": true,
+  "relationshipImportEnabled": false,
+  "relationshipRefreshEnabled": false,
+  "runBackgroundAnalysis": true,
+  "shouldNotifyUserOfNameConflictResolution": true
+}

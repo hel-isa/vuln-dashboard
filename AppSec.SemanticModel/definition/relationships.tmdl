@@ -1,0 +1,3 @@
+relationship vulnerabilities_snapshot_date
+	fromColumn: Vulnerabilities.snapshot_month_start
+	toColumn: Date.date

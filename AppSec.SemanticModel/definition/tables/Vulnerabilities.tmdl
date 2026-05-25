@@ -1,0 +1,216 @@
+/// Snapshot fact table backing the AppSec executive dashboard starter.
+table Vulnerabilities
+	lineageTag: c4f40c2a-2f69-4100-a972-e5609f9fb04e
+
+	column finding_id
+		dataType: string
+		isKey
+		lineageTag: 19e7c796-2d47-4cf1-b579-c26fd03285f7
+		summarizeBy: none
+		sourceColumn: finding_id
+
+	column snapshot_month
+		dataType: string
+		lineageTag: 8efd05e9-c7d0-45fa-b130-3c8b4422f9f2
+		summarizeBy: none
+		sourceColumn: snapshot_month
+		sortByColumn: snapshot_month_start
+
+	column snapshot_month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8af1b49c-ef8f-4f7a-8af1-ac1f3a7b76b2
+		summarizeBy: none
+		sourceColumn: snapshot_month_start
+
+	column source_tool
+		dataType: string
+		lineageTag: 04990d19-b1e4-4f5a-b6d1-4f7857cd58c7
+		summarizeBy: none
+		sourceColumn: source_tool
+
+	column source_category
+		dataType: string
+		lineageTag: 7afec3d0-1ce9-4625-ab95-24ce6b11f655
+		summarizeBy: none
+		sourceColumn: source_category
+
+	column severity
+		dataType: string
+		lineageTag: 5726b585-54b2-48d0-a1e8-b83336855c1e
+		summarizeBy: none
+		sourceColumn: severity
+
+	column status
+		dataType: string
+		lineageTag: 0ac4b39d-b5e0-4cee-bf94-fa2017444c5c
+		summarizeBy: none
+		sourceColumn: status
+
+	column opened_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4b7040a6-741f-43be-b4cf-ae11a4de8f67
+		summarizeBy: none
+		sourceColumn: opened_date
+
+	column closed_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7d070e53-2c65-44d8-b2a5-5196ba4f353b
+		summarizeBy: none
+		sourceColumn: closed_date
+
+	column is_overdue
+		dataType: boolean
+		lineageTag: 99f15131-34c7-4d3b-8731-c19dc58935df
+		summarizeBy: none
+		sourceColumn: is_overdue
+
+	column sla_breached
+		dataType: boolean
+		lineageTag: 7db6d126-a55f-49bf-8a8f-0e5d2276abd4
+		summarizeBy: none
+		sourceColumn: sla_breached
+
+	column age_days
+		dataType: int64
+		lineageTag: b394d380-69f8-44ce-b3ee-6ca3a65f1f39
+		summarizeBy: none
+		sourceColumn: age_days
+
+	column time_to_resolve_days
+		dataType: int64
+		lineageTag: a2a6c4d9-6776-4d8c-a6a0-2f5869ce1ba1
+		summarizeBy: none
+		sourceColumn: time_to_resolve_days
+
+	column requires_decision
+		dataType: boolean
+		lineageTag: c4d3198a-d9b8-433f-8d0d-4b2059878874
+		summarizeBy: none
+		sourceColumn: requires_decision
+
+	column asset_group
+		dataType: string
+		lineageTag: 87e3dad8-0bd8-4d69-9dcb-bcd625bd3fe4
+		summarizeBy: none
+		sourceColumn: asset_group
+
+	measure 'Total Vulnerabilities' = COUNTROWS('Vulnerabilities')
+		formatString: 0
+
+	measure 'Critical Open' =
+			CALCULATE(
+				[Total Vulnerabilities],
+				'Vulnerabilities'[status] = "Open",
+				'Vulnerabilities'[severity] = "Critical"
+			)
+		formatString: 0
+
+	measure Overdue =
+			CALCULATE(
+				[Total Vulnerabilities],
+				'Vulnerabilities'[status] = "Open",
+				'Vulnerabilities'[is_overdue] = TRUE()
+			)
+		formatString: 0
+
+	measure 'SLA Compliance %' =
+			DIVIDE(
+				CALCULATE(
+					[Total Vulnerabilities],
+					'Vulnerabilities'[sla_breached] = FALSE()
+				),
+				[Total Vulnerabilities]
+			)
+		formatString: 0.0%
+
+	measure 'MTTR Days' =
+			AVERAGEX(
+				FILTER(
+					'Vulnerabilities',
+					'Vulnerabilities'[status] = "Closed"
+						&& NOT ISBLANK('Vulnerabilities'[time_to_resolve_days])
+				),
+				'Vulnerabilities'[time_to_resolve_days]
+			)
+		formatString: 0.0
+
+	measure 'Risk Score' =
+			VAR OpenCount =
+				CALCULATE(
+					[Total Vulnerabilities],
+					'Vulnerabilities'[status] = "Open"
+				)
+			VAR CriticalWeight =
+				CALCULATE(
+					[Total Vulnerabilities],
+					'Vulnerabilities'[status] = "Open",
+					'Vulnerabilities'[severity] = "Critical"
+				) * 100
+			VAR HighWeight =
+				CALCULATE(
+					[Total Vulnerabilities],
+					'Vulnerabilities'[status] = "Open",
+					'Vulnerabilities'[severity] = "High"
+				) * 70
+			VAR MediumWeight =
+				CALCULATE(
+					[Total Vulnerabilities],
+					'Vulnerabilities'[status] = "Open",
+					'Vulnerabilities'[severity] = "Medium"
+				) * 40
+			VAR LowWeight =
+				CALCULATE(
+					[Total Vulnerabilities],
+					'Vulnerabilities'[status] = "Open",
+					'Vulnerabilities'[severity] = "Low"
+				) * 15
+			VAR BaseScore =
+				DIVIDE(CriticalWeight + HighWeight + MediumWeight + LowWeight, MAX(1, OpenCount), 0)
+			VAR OverdueBoost =
+				DIVIDE([Overdue], MAX(1, OpenCount), 0) * 15
+			RETURN
+				MIN(100, ROUND(BaseScore + OverdueBoost, 0))
+		formatString: 0
+
+	partition Vulnerabilities = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("../../../data/sample/vulnerabilities.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Normalized = Table.TransformColumns(
+						PromotedHeaders,
+						{
+							{"closed_date", each if _ = "" then null else _, type text},
+							{"time_to_resolve_days", each if _ = "" then null else _, type text}
+						}
+					),
+					Typed = Table.TransformColumnTypes(
+						Normalized,
+						{
+							{"finding_id", type text},
+							{"snapshot_month", type text},
+							{"snapshot_month_start", type date},
+							{"source_tool", type text},
+							{"source_category", type text},
+							{"severity", type text},
+							{"status", type text},
+							{"opened_date", type date},
+							{"closed_date", type date},
+							{"is_overdue", type logical},
+							{"sla_breached", type logical},
+							{"age_days", Int64.Type},
+							{"time_to_resolve_days", Int64.Type},
+							{"requires_decision", type logical},
+							{"asset_group", type text}
+						}
+					)
+				in
+					Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
