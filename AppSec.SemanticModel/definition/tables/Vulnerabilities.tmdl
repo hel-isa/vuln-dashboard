@@ -175,6 +175,93 @@ table Vulnerabilities
 				MIN(100, ROUND(BaseScore + OverdueBoost, 0))
 		formatString: 0
 
+	/// Previous-month baseline measures (used for MoM delta cards)
+
+	measure 'Risk Score PM' =
+			CALCULATE(
+				[Risk Score],
+				DATEADD('Date'[date], -1, MONTH)
+			)
+		formatString: 0
+
+	measure 'Critical Open PM' =
+			CALCULATE(
+				[Critical Open],
+				DATEADD('Date'[date], -1, MONTH)
+			)
+		formatString: 0
+
+	measure 'SLA Compliance % PM' =
+			CALCULATE(
+				[SLA Compliance %],
+				DATEADD('Date'[date], -1, MONTH)
+			)
+		formatString: 0.0%
+
+	measure 'MTTR Days PM' =
+			CALCULATE(
+				[MTTR Days],
+				DATEADD('Date'[date], -1, MONTH)
+			)
+		formatString: 0.0
+
+	measure 'Overdue PM' =
+			CALCULATE(
+				[Overdue],
+				DATEADD('Date'[date], -1, MONTH)
+			)
+		formatString: 0
+
+	/// Month-over-month delta measures (positive = getting worse for Risk/Critical/Overdue, better for SLA/MTTR)
+
+	measure 'Risk Score MoM Δ' =
+			VAR Delta = [Risk Score] - [Risk Score PM]
+			RETURN
+				IF(ISBLANK([Risk Score PM]), BLANK(), Delta)
+		formatString: +0;-0;0
+
+	measure 'Critical Open MoM Δ' =
+			VAR Delta = [Critical Open] - [Critical Open PM]
+			RETURN
+				IF(ISBLANK([Critical Open PM]), BLANK(), Delta)
+		formatString: +0;-0;0
+
+	measure 'SLA Compliance MoM Δ' =
+			VAR Delta = [SLA Compliance %] - [SLA Compliance % PM]
+			RETURN
+				IF(ISBLANK([SLA Compliance % PM]), BLANK(), Delta)
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'MTTR Days MoM Δ' =
+			VAR Delta = [MTTR Days] - [MTTR Days PM]
+			RETURN
+				IF(ISBLANK([MTTR Days PM]), BLANK(), Delta)
+		formatString: +0.0;-0.0;0.0
+
+	measure 'Overdue MoM Δ' =
+			VAR Delta = [Overdue] - [Overdue PM]
+			RETURN
+				IF(ISBLANK([Overdue PM]), BLANK(), Delta)
+		formatString: +0;-0;0
+
+	/// Narrative headline for the executive banner (Step 6)
+
+	measure 'Narrative Headline' =
+			VAR RiskLabel =
+				SWITCH(
+					TRUE(),
+					[Risk Score] >= 70, "High",
+					[Risk Score] >= 40, "Moderate",
+					"Low"
+				)
+			VAR OverdueTrend =
+				IF([Overdue MoM Δ] > 0, "overdue vulns rising", "overdue vulns stable")
+			VAR MTTRTrend =
+				IF([MTTR Days MoM Δ] < 0, "MTTR improving", "MTTR holding")
+			RETURN
+				"Risk is " & RiskLabel & " — " & OverdueTrend & ", " & MTTRTrend & "."
+		formatString: @
+
 	partition Vulnerabilities = m
 		mode: import
 		source =

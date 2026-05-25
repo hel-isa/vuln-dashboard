@@ -1,0 +1,514 @@
+================================================================================
+  AppSec Executive Dashboard — Single-File Bundle
+  Instructions: Each section below is one file.
+  Create each file at the path shown after "FILE:", then open
+  appsec-dashboard.pbip in Power BI Desktop on Windows.
+================================================================================
+
+================================================================================
+FILE: appsec-dashboard.pbip
+================================================================================
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json",
+  "version": "1.0",
+  "artifacts": [
+    {
+      "report": {
+        "path": "AppSec.Report"
+      }
+    }
+  ],
+  "settings": {
+    "enableAutoRecovery": true
+  }
+}
+
+
+================================================================================
+FILE: AppSec.Report/definition.pbir
+================================================================================
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json",
+  "version": "4.0",
+  "datasetReference": {
+    "byPath": {
+      "path": "../AppSec.SemanticModel"
+    }
+  }
+}
+
+
+================================================================================
+FILE: AppSec.SemanticModel/definition.pbism
+================================================================================
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/definitionProperties/1.0.0/schema.json",
+  "version": "4.0",
+  "settings": {
+    "qnaEnabled": false,
+    "qnaLsdlSharingPermissions": 0
+  }
+}
+
+
+================================================================================
+FILE: AppSec.SemanticModel/.pbi/editorSettings.json
+================================================================================
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/editorSettings/1.0.0/schema.json",
+  "showHiddenFields": false,
+  "autodetectRelationships": false,
+  "parallelQueryLoading": true,
+  "typeDetectionEnabled": true,
+  "relationshipImportEnabled": false,
+  "relationshipRefreshEnabled": false,
+  "runBackgroundAnalysis": true,
+  "shouldNotifyUserOfNameConflictResolution": true
+}
+
+
+================================================================================
+FILE: AppSec.SemanticModel/definition/database.tmdl
+================================================================================
+database
+	compatibilityLevel: 1600
+
+
+================================================================================
+FILE: AppSec.SemanticModel/definition/model.tmdl
+================================================================================
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+	annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Date
+ref table Vulnerabilities
+
+
+================================================================================
+FILE: AppSec.SemanticModel/definition/relationships.tmdl
+================================================================================
+relationship vulnerabilities_snapshot_date
+	fromColumn: Vulnerabilities.snapshot_month_start
+	toColumn: Date.date
+
+
+================================================================================
+FILE: AppSec.SemanticModel/definition/tables/Date.tmdl
+================================================================================
+/// Month-grain date dimension used for executive trend and KPI context.
+table Date
+	lineageTag: 3abf7645-64be-4f46-90e2-7de6a0d9b201
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		isKey
+		lineageTag: 4f8e677e-3384-4e98-a3e4-0a557f267c12
+		summarizeBy: none
+		sourceColumn: date
+
+	column month_label
+		dataType: string
+		lineageTag: 9d89759a-c8ab-4913-a07f-b776f75cded9
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: month_sort_key
+
+	column month_sort_key
+		dataType: int64
+		isHidden
+		lineageTag: 48093618-49e8-4258-a658-3e2623f4ec89
+		summarizeBy: none
+		sourceColumn: month_sort_key
+
+	column quarter_label
+		dataType: string
+		lineageTag: 4ce7f7bb-cc71-4a4b-8688-2b5c72baeb48
+		summarizeBy: none
+		sourceColumn: quarter_label
+
+	partition Date = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("../../../data/sample/date_dimension.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(
+						PromotedHeaders,
+						{
+							{"date", type date},
+							{"month_label", type text},
+							{"month_sort_key", Int64.Type},
+							{"quarter_label", type text}
+						}
+					)
+				in
+					Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+	annotation __PBI_MarkAsDateTable = {"dt":"date"}
+
+
+================================================================================
+FILE: AppSec.SemanticModel/definition/tables/Vulnerabilities.tmdl
+================================================================================
+/// Snapshot fact table backing the AppSec executive dashboard starter.
+table Vulnerabilities
+	lineageTag: c4f40c2a-2f69-4100-a972-e5609f9fb04e
+
+	column finding_id
+		dataType: string
+		isKey
+		lineageTag: 19e7c796-2d47-4cf1-b579-c26fd03285f7
+		summarizeBy: none
+		sourceColumn: finding_id
+
+	column snapshot_month
+		dataType: string
+		lineageTag: 8efd05e9-c7d0-45fa-b130-3c8b4422f9f2
+		summarizeBy: none
+		sourceColumn: snapshot_month
+		sortByColumn: snapshot_month_start
+
+	column snapshot_month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8af1b49c-ef8f-4f7a-8af1-ac1f3a7b76b2
+		summarizeBy: none
+		sourceColumn: snapshot_month_start
+
+	column source_tool
+		dataType: string
+		lineageTag: 04990d19-b1e4-4f5a-b6d1-4f7857cd58c7
+		summarizeBy: none
+		sourceColumn: source_tool
+
+	column source_category
+		dataType: string
+		lineageTag: 7afec3d0-1ce9-4625-ab95-24ce6b11f655
+		summarizeBy: none
+		sourceColumn: source_category
+
+	column severity
+		dataType: string
+		lineageTag: 5726b585-54b2-48d0-a1e8-b83336855c1e
+		summarizeBy: none
+		sourceColumn: severity
+
+	column status
+		dataType: string
+		lineageTag: 0ac4b39d-b5e0-4cee-bf94-fa2017444c5c
+		summarizeBy: none
+		sourceColumn: status
+
+	column opened_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4b7040a6-741f-43be-b4cf-ae11a4de8f67
+		summarizeBy: none
+		sourceColumn: opened_date
+
+	column closed_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7d070e53-2c65-44d8-b2a5-5196ba4f353b
+		summarizeBy: none
+		sourceColumn: closed_date
+
+	column is_overdue
+		dataType: boolean
+		lineageTag: 99f15131-34c7-4d3b-8731-c19dc58935df
+		summarizeBy: none
+		sourceColumn: is_overdue
+
+	column sla_breached
+		dataType: boolean
+		lineageTag: 7db6d126-a55f-49bf-8a8f-0e5d2276abd4
+		summarizeBy: none
+		sourceColumn: sla_breached
+
+	column age_days
+		dataType: int64
+		lineageTag: b394d380-69f8-44ce-b3ee-6ca3a65f1f39
+		summarizeBy: none
+		sourceColumn: age_days
+
+	column time_to_resolve_days
+		dataType: int64
+		lineageTag: a2a6c4d9-6776-4d8c-a6a0-2f5869ce1ba1
+		summarizeBy: none
+		sourceColumn: time_to_resolve_days
+
+	column requires_decision
+		dataType: boolean
+		lineageTag: c4d3198a-d9b8-433f-8d0d-4b2059878874
+		summarizeBy: none
+		sourceColumn: requires_decision
+
+	column asset_group
+		dataType: string
+		lineageTag: 87e3dad8-0bd8-4d69-9dcb-bcd625bd3fe4
+		summarizeBy: none
+		sourceColumn: asset_group
+
+	measure 'Total Vulnerabilities' = COUNTROWS('Vulnerabilities')
+		formatString: 0
+
+	measure 'Critical Open' =
+			CALCULATE(
+				[Total Vulnerabilities],
+				'Vulnerabilities'[status] = "Open",
+				'Vulnerabilities'[severity] = "Critical"
+			)
+		formatString: 0
+
+	measure Overdue =
+			CALCULATE(
+				[Total Vulnerabilities],
+				'Vulnerabilities'[status] = "Open",
+				'Vulnerabilities'[is_overdue] = TRUE()
+			)
+		formatString: 0
+
+	measure 'SLA Compliance %' =
+			DIVIDE(
+				CALCULATE(
+					[Total Vulnerabilities],
+					'Vulnerabilities'[sla_breached] = FALSE()
+				),
+				[Total Vulnerabilities]
+			)
+		formatString: 0.0%
+
+	measure 'MTTR Days' =
+			AVERAGEX(
+				FILTER(
+					'Vulnerabilities',
+					'Vulnerabilities'[status] = "Closed"
+						&& NOT ISBLANK('Vulnerabilities'[time_to_resolve_days])
+				),
+				'Vulnerabilities'[time_to_resolve_days]
+			)
+		formatString: 0.0
+
+	measure 'Risk Score' =
+			VAR OpenCount =
+				CALCULATE(
+					[Total Vulnerabilities],
+					'Vulnerabilities'[status] = "Open"
+				)
+			VAR CriticalWeight =
+				CALCULATE(
+					[Total Vulnerabilities],
+					'Vulnerabilities'[status] = "Open",
+					'Vulnerabilities'[severity] = "Critical"
+				) * 100
+			VAR HighWeight =
+				CALCULATE(
+					[Total Vulnerabilities],
+					'Vulnerabilities'[status] = "Open",
+					'Vulnerabilities'[severity] = "High"
+				) * 70
+			VAR MediumWeight =
+				CALCULATE(
+					[Total Vulnerabilities],
+					'Vulnerabilities'[status] = "Open",
+					'Vulnerabilities'[severity] = "Medium"
+				) * 40
+			VAR LowWeight =
+				CALCULATE(
+					[Total Vulnerabilities],
+					'Vulnerabilities'[status] = "Open",
+					'Vulnerabilities'[severity] = "Low"
+				) * 15
+			VAR BaseScore =
+				DIVIDE(CriticalWeight + HighWeight + MediumWeight + LowWeight, MAX(1, OpenCount), 0)
+			VAR OverdueBoost =
+				DIVIDE([Overdue], MAX(1, OpenCount), 0) * 15
+			RETURN
+				MIN(100, ROUND(BaseScore + OverdueBoost, 0))
+		formatString: 0
+
+	/// Previous-month baseline measures (used for MoM delta cards)
+
+	measure 'Risk Score PM' =
+			CALCULATE(
+				[Risk Score],
+				DATEADD('Date'[date], -1, MONTH)
+			)
+		formatString: 0
+
+	measure 'Critical Open PM' =
+			CALCULATE(
+				[Critical Open],
+				DATEADD('Date'[date], -1, MONTH)
+			)
+		formatString: 0
+
+	measure 'SLA Compliance % PM' =
+			CALCULATE(
+				[SLA Compliance %],
+				DATEADD('Date'[date], -1, MONTH)
+			)
+		formatString: 0.0%
+
+	measure 'MTTR Days PM' =
+			CALCULATE(
+				[MTTR Days],
+				DATEADD('Date'[date], -1, MONTH)
+			)
+		formatString: 0.0
+
+	measure 'Overdue PM' =
+			CALCULATE(
+				[Overdue],
+				DATEADD('Date'[date], -1, MONTH)
+			)
+		formatString: 0
+
+	/// Month-over-month delta measures (positive = getting worse for Risk/Critical/Overdue, better for SLA/MTTR)
+
+	measure 'Risk Score MoM Δ' =
+			VAR Delta = [Risk Score] - [Risk Score PM]
+			RETURN
+				IF(ISBLANK([Risk Score PM]), BLANK(), Delta)
+		formatString: +0;-0;0
+
+	measure 'Critical Open MoM Δ' =
+			VAR Delta = [Critical Open] - [Critical Open PM]
+			RETURN
+				IF(ISBLANK([Critical Open PM]), BLANK(), Delta)
+		formatString: +0;-0;0
+
+	measure 'SLA Compliance MoM Δ' =
+			VAR Delta = [SLA Compliance %] - [SLA Compliance % PM]
+			RETURN
+				IF(ISBLANK([SLA Compliance % PM]), BLANK(), Delta)
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'MTTR Days MoM Δ' =
+			VAR Delta = [MTTR Days] - [MTTR Days PM]
+			RETURN
+				IF(ISBLANK([MTTR Days PM]), BLANK(), Delta)
+		formatString: +0.0;-0.0;0.0
+
+	measure 'Overdue MoM Δ' =
+			VAR Delta = [Overdue] - [Overdue PM]
+			RETURN
+				IF(ISBLANK([Overdue PM]), BLANK(), Delta)
+		formatString: +0;-0;0
+
+	/// Narrative headline for the executive banner (Step 6)
+
+	measure 'Narrative Headline' =
+			VAR RiskLabel =
+				SWITCH(
+					TRUE(),
+					[Risk Score] >= 70, "High",
+					[Risk Score] >= 40, "Moderate",
+					"Low"
+				)
+			VAR OverdueTrend =
+				IF([Overdue MoM Δ] > 0, "overdue vulns rising", "overdue vulns stable")
+			VAR MTTRTrend =
+				IF([MTTR Days MoM Δ] < 0, "MTTR improving", "MTTR holding")
+			RETURN
+				"Risk is " & RiskLabel & " — " & OverdueTrend & ", " & MTTRTrend & "."
+		formatString: @
+
+	partition Vulnerabilities = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("../../../data/sample/vulnerabilities.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Normalized = Table.TransformColumns(
+						PromotedHeaders,
+						{
+							{"closed_date", each if _ = "" then null else _, type text},
+							{"time_to_resolve_days", each if _ = "" then null else _, type text}
+						}
+					),
+					Typed = Table.TransformColumnTypes(
+						Normalized,
+						{
+							{"finding_id", type text},
+							{"snapshot_month", type text},
+							{"snapshot_month_start", type date},
+							{"source_tool", type text},
+							{"source_category", type text},
+							{"severity", type text},
+							{"status", type text},
+							{"opened_date", type date},
+							{"closed_date", type date},
+							{"is_overdue", type logical},
+							{"sla_breached", type logical},
+							{"age_days", Int64.Type},
+							{"time_to_resolve_days", Int64.Type},
+							{"requires_decision", type logical},
+							{"asset_group", type text}
+						}
+					)
+				in
+					Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+
+================================================================================
+FILE: data/sample/date_dimension.csv
+================================================================================
+date,month_label,month_sort_key,quarter_label
+2025-11-01,Nov 2025,202511,Q4 2025
+2025-12-01,Dec 2025,202512,Q4 2025
+2026-01-01,Jan 2026,202601,Q1 2026
+2026-02-01,Feb 2026,202602,Q1 2026
+2026-03-01,Mar 2026,202603,Q1 2026
+2026-04-01,Apr 2026,202604,Q2 2026
+
+
+================================================================================
+FILE: data/sample/vulnerabilities.csv
+================================================================================
+finding_id,snapshot_month,snapshot_month_start,source_tool,source_category,severity,status,opened_date,closed_date,is_overdue,sla_breached,age_days,time_to_resolve_days,requires_decision,asset_group
+APPSEC-001,Nov 2025,2025-11-01,Container·Prisma,Container,Critical,Open,2025-10-05,,true,true,57,,true,Payments API
+APPSEC-002,Nov 2025,2025-11-01,SCA·Lifecycle,SCA,High,Closed,2025-10-18,2025-11-06,false,false,19,19,false,Identity Platform
+APPSEC-003,Nov 2025,2025-11-01,SAST·Coverity,SAST,Medium,Open,2025-10-25,,false,false,7,,false,Mobile Backend
+APPSEC-004,Nov 2025,2025-11-01,Pen Test,Pen Test,Low,Closed,2025-10-30,2025-11-15,false,false,16,16,false,Customer Portal
+APPSEC-005,Dec 2025,2025-12-01,Secrets·Coverity,Secrets,Critical,Open,2025-10-21,,true,true,71,,true,Shared Services
+APPSEC-006,Dec 2025,2025-12-01,Container·Prisma,Container,High,Closed,2025-11-10,2025-12-03,false,false,23,23,false,Payments API
+APPSEC-007,Dec 2025,2025-12-01,SCA·Lifecycle,SCA,Medium,Open,2025-11-20,,false,false,11,,false,Build Platform
+APPSEC-008,Dec 2025,2025-12-01,SAST·Coverity,SAST,Low,Closed,2025-11-22,2025-12-20,false,true,28,28,false,Internal Tools
+APPSEC-009,Jan 2026,2026-01-01,Pen Test,Pen Test,Critical,Open,2025-11-28,,true,true,35,,true,Customer Portal
+APPSEC-010,Jan 2026,2026-01-01,Secrets·Coverity,Secrets,High,Open,2025-12-14,,true,true,18,,false,Shared Services
+APPSEC-011,Jan 2026,2026-01-01,Container·Prisma,Container,Medium,Closed,2025-12-02,2026-01-11,false,false,40,40,false,Payments API
+APPSEC-012,Jan 2026,2026-01-01,SCA·Lifecycle,SCA,Low,Closed,2025-12-19,2026-01-08,false,false,20,20,false,Identity Platform
+APPSEC-013,Feb 2026,2026-02-01,SAST·Coverity,SAST,Critical,Closed,2026-01-05,2026-02-01,false,false,27,27,false,Mobile Backend
+APPSEC-014,Feb 2026,2026-02-01,Pen Test,Pen Test,High,Open,2026-01-17,,false,false,15,,false,Customer Portal
+APPSEC-015,Feb 2026,2026-02-01,Secrets·Coverity,Secrets,Medium,Closed,2026-01-21,2026-02-10,false,false,20,20,false,Shared Services
+APPSEC-016,Feb 2026,2026-02-01,Container·Prisma,Container,Low,Open,2026-01-25,,false,false,7,,false,Payments API
+APPSEC-017,Mar 2026,2026-03-01,SCA·Lifecycle,SCA,Critical,Open,2026-01-09,,true,true,51,,true,Build Platform
+APPSEC-018,Mar 2026,2026-03-01,SAST·Coverity,SAST,High,Closed,2026-02-02,2026-03-04,false,false,30,30,false,Mobile Backend
+APPSEC-019,Mar 2026,2026-03-01,Pen Test,Pen Test,Medium,Open,2026-02-10,,true,true,20,,false,Customer Portal
+APPSEC-020,Mar 2026,2026-03-01,Secrets·Coverity,Secrets,Low,Closed,2026-02-15,2026-03-09,false,false,22,22,false,Shared Services
+APPSEC-021,Apr 2026,2026-04-01,Container·Prisma,Container,Critical,Closed,2026-03-01,2026-04-10,false,false,40,40,false,Payments API
+APPSEC-022,Apr 2026,2026-04-01,SCA·Lifecycle,SCA,High,Open,2026-03-08,,false,false,24,,false,Identity Platform
+APPSEC-023,Apr 2026,2026-04-01,SAST·Coverity,SAST,Medium,Closed,2026-03-14,2026-04-01,false,false,18,18,false,Internal Tools
+APPSEC-024,Apr 2026,2026-04-01,Secrets·Coverity,Secrets,Low,Open,2026-03-20,,false,false,12,,false,Shared Services
+
+
+================================================================================
+END OF BUNDLE
+================================================================================
