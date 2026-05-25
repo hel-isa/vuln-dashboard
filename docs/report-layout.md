@@ -8,11 +8,12 @@
 | Header | Button tabs: `CISO View` and `VP Executive Brief` | Page navigation between the two executive pages |
 | Header | Text box for current date | Use `TODAY()` or a report-level date card aligned right |
 | Header | Text box confidentiality label | Example: `Confidential - Internal Use Only` |
-| Row 1 | Gauge card for `Risk Score` | Show 0-100 scale with prior-month delta beside or beneath |
-| Row 1 | KPI / card for `Critical Open` | Include MoM delta |
-| Row 1 | KPI / card for `SLA Compliance %` | Add target line at 80% |
-| Row 1 | KPI / card for `MTTR Days` | Include MoM delta |
-| Row 1 | KPI / card for `Overdue` | Include MoM delta |
+| Headline banner | Card bound to `Narrative Headline` measure | Renders live sentence: "Risk is Moderate — overdue vulns rising, MTTR improving." |
+| Row 1 | Gauge for `Risk Score` + Card for `Risk Score MoM Δ` | Show 0-100 scale; delta badge below |
+| Row 1 | Card for `Critical Open` + `Critical Open MoM Δ` | Positive delta = bad; red conditional format |
+| Row 1 | Card for `SLA Compliance %` + `SLA Compliance MoM Δ` | Add reference line at 80%; positive delta = good |
+| Row 1 | Card for `MTTR Days` + `MTTR Days MoM Δ` | Negative delta = good (faster resolution) |
+| Row 1 | Card for `Overdue` + `Overdue MoM Δ` | Positive delta = bad; red conditional format |
 | Row 2 | Line chart | Axis: `Date[month_label]`; values: Active, Overdue, Fixed |
 | Row 2 | Donut chart | Legend: `severity`; values: `Total Vulnerabilities` |
 | Row 2 | Narrative callout cards | Filter `requires_decision = TRUE()` and summarize top decision items |

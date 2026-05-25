@@ -18,7 +18,7 @@
    - `VP Executive Brief`
    - live date
    - confidentiality label
-8. Add the KPI row using the six starter measures and create MoM delta measures in Desktop for the card subtitles or companion cards.
+8. Add the KPI row using the six starter measures. The MoM delta measures (`Risk Score MoM Δ`, `Critical Open MoM Δ`, etc.) and the `Narrative Headline` measure are already defined in the semantic model — drop them directly onto cards without creating anything new in Desktop.
 9. Add the 6-month trend line, severity donut, narrative callouts, and source coverage blocks.
 10. Save the report in Desktop to generate PBIR files under `AppSec.Report/definition/`.
 11. Review the generated JSON, remove any accidental local-only artifacts, and commit the resulting text files.
