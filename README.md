@@ -1,6 +1,40 @@
 # AppSec Executive Dashboard Starter
 
-This repository scaffolds a Git-friendly Power BI executive dashboard for application security using **PBIP**, **PBIR**, and **TMDL** instead of a binary `.pbix` as the source of truth.
+This repository is a Git-friendly Power BI starter for an executive application-security dashboard. It uses **PBIP**, **PBIR**, and **TMDL** so report logic, semantic-model definitions, SQL, and documentation can be reviewed like code instead of trapped in a binary `.pbix`.
+
+## Why this project exists
+
+Security leaders need a dashboard that tells a clear operational story: how much risk is open, whether SLA compliance is improving, and where attention is needed next. This starter is designed to make that story easy to build, version, and explain.
+
+It is also built to be easy to review in public or private GitHub workflows, which makes it useful for:
+
+- recruiters who want to see measurable dashboard and data-modeling work
+- leaders who want a reusable executive reporting pattern
+- community members who want a clean, inspectable Power BI project starter
+
+## What is in the repo
+
+- [AppSec.Report](AppSec.Report) - report definition pointer and generated PBIR content
+- [AppSec.SemanticModel](AppSec.SemanticModel) - semantic model definition in TMDL
+- [data/sample](data/sample) - small sample CSVs for local prototyping
+- [docs](docs) - metric definitions, layout guidance, and build instructions
+- [powerbi/themes](powerbi/themes) - custom Power BI theme JSON
+- [sql/views](sql/views) - warehouse view contract for production data
+
+## What to look at first
+
+If you are reviewing this as a recruiter or hiring leader, start with:
+
+1. [docs/report-layout.md](docs/report-layout.md) for the executive narrative and visual layout.
+2. [docs/metric-definitions.md](docs/metric-definitions.md) for the KPIs and month-over-month measures.
+3. [sql/views/appsec_dashboard_views.sql](sql/views/appsec_dashboard_views.sql) for the reporting contract and aggregation logic.
+4. [README.md](README.md) for the repository workflow and scope.
+
+If you are using this as a community starter, the key files are:
+
+- `appsec-dashboard.pbip` for opening the project in Power BI Desktop
+- `AppSec.SemanticModel/definition/` for the model metadata
+- `powerbi/themes/appsec-theme.json` for the visual theme
 
 ## Repository layout
 
@@ -30,13 +64,20 @@ This repository scaffolds a Git-friendly Power BI executive dashboard for applic
 └── appsec-dashboard.pbip
 ```
 
-## Git workflow
+## What this dashboard demonstrates
 
-1. Treat `main` as the protected release branch.
-2. Create short-lived branches from `main` for each dashboard change, for example `feature/kpi-card-refresh` or `fix/source-coverage-sql`.
-3. Commit text artifacts often: TMDL, PBIR, SQL, theme, and docs all diff cleanly.
-4. Open pull requests with screenshots from Power BI Desktop or the Service to review visual changes alongside code diffs.
-5. Never commit generated caches or per-user settings files under `.pbi/`.
+- a Git-based workflow for Power BI assets
+- executive KPIs for risk, SLA compliance, MTTR, and overdue findings
+- a semantic model that can move from sample data to warehouse views
+- layout and theme guidance that supports a polished leadership-facing report
+
+## Recommended workflow
+
+1. Treat `main` as the review-ready baseline.
+2. Create short-lived branches for each dashboard change.
+3. Update the text assets first: TMDL, SQL, docs, and theme files all diff cleanly.
+4. Open pull requests with screenshots so reviewers can check the visual story and the underlying model together.
+5. Save Power BI Desktop changes often so generated PBIR files stay aligned with the report design.
 
 ## Branch strategy
 
@@ -44,7 +85,7 @@ This repository scaffolds a Git-friendly Power BI executive dashboard for applic
 | --- | --- |
 | `main` | Deployable baseline for the executive dashboard |
 | `feature/*` | New visuals, measures, layout changes, or semantic-model updates |
-| `hotfix/*` | Production fixes that should be merged back to `main` quickly |
+| `hotfix/*` | Production fixes that should merge back to `main` quickly |
 
 ## Power BI Desktop authoring flow
 

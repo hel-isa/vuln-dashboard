@@ -1,3 +1,13 @@
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
 .DS_Store
+.idea/
+.vscode/
+*.log
+*.tmp
+*.bak
+Thumbs.db
+*.swp
+*.swo
+*.pbix
+*.pbit
