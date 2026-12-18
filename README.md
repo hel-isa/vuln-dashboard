@@ -1,5 +1,7 @@
 # AppSec Executive Dashboard Starter
 
+[![Validate model](https://github.com/hel-isa/vuln-dashboard/actions/workflows/validate.yml/badge.svg)](https://github.com/hel-isa/vuln-dashboard/actions/workflows/validate.yml)
+
 This repository is a Git-friendly Power BI starter for an executive application-security dashboard. It uses **PBIP**, **PBIR**, and **TMDL** so report logic, semantic-model definitions, SQL, and documentation can be reviewed like code instead of trapped in a binary `.pbix`.
 
 ## Why this project exists
@@ -20,6 +22,7 @@ It is also built to be easy to review in public or private GitHub workflows, whi
 - [docs](docs) - metric definitions, layout guidance, and build instructions
 - [powerbi/themes](powerbi/themes) - custom Power BI theme JSON
 - [sql/views](sql/views) - warehouse view contract for production data
+- [scripts/validate_model.py](scripts/validate_model.py) - CI check that the semantic model, sample data and JSON definitions agree
 
 ## What to look at first
 
